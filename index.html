@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWACHH PATH | Raipur-Bhilai Heavy Vehicle Dust Mitigation</title>
+    <!-- CSS -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="logo-container">
+            <i class="fa-solid fa-wind logo-icon"></i>
+            <span class="logo-text">SWACHH PATH</span>
+        </div>
+        <nav>
+            <ul class="nav-list">
+                <li class="nav-item active">
+                    <a href="#dashboard"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#materials"><i class="fa-solid fa-layer-group"></i> Material Tech</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#fleet"><i class="fa-solid fa-truck"></i> Pilot Fleet</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#alerts-anchor"><i class="fa-solid fa-triangle-exclamation"></i> Live Incidents</a>
+                </li>
+            </ul>
+        </nav>
+        <div class="system-status">
+            <div class="status-indicator">
+                <div class="pulse-dot"></div>
+                <span>CECB Central Link Live</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Dashboard Body -->
+    <main class="main-content">
+        <!-- Top Title Bar -->
+        <header style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--panel-border); padding-bottom: 16px;">
+            <div>
+                <h1 style="font-size: 24px; font-weight: 700; margin-bottom: 4px;">NH-53 Dust Control Console</h1>
+                <p style="font-size: 13px; color: var(--text-secondary);">Raipur-Bhilai Industrial Corridor Pilot Fleet Monitoring (1,200 Vehicles)</p>
+            </div>
+            <div style="font-size: 12px; color: var(--text-secondary); background: rgba(255,255,255,0.03); border: 1px solid var(--panel-border); padding: 8px 16px; border-radius: 8px; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-regular fa-clock" style="color: var(--accent);"></i>
+                <span id="liveClock">2026-06-27 16:30:00</span>
+            </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <section class="stats-grid">
+            <div class="stat-card glass-panel compliance">
+                <div class="stat-header">
+                    <span>Tarp Compliance Rate</span>
+                    <i class="fa-solid fa-circle-check" style="color: var(--success);"></i>
+                </div>
+                <div class="stat-value" id="complianceVal">92.4%</div>
+                <div class="stat-subtext">
+                    <span class="stat-trend-up"><i class="fa-solid fa-caret-up"></i> +1.8%</span> vs baseline last week
+                </div>
+            </div>
+            <div class="stat-card glass-panel outflow">
+                <div class="stat-header">
+                    <span>Tailgate Dust Index</span>
+                    <i class="fa-solid fa-smog" style="color: var(--warning);"></i>
+                </div>
+                <div class="stat-value" id="outflowVal">18.4 PM</div>
+                <div class="stat-subtext">
+                    <span class="stat-trend-down"><i class="fa-solid fa-caret-down"></i> -68.3%</span> reduction since install
+                </div>
+            </div>
+            <div class="stat-card glass-panel prevented">
+                <div class="stat-header">
+                    <span>Dust Prevented</span>
+                    <i class="fa-solid fa-dumpster" style="color: var(--accent);"></i>
+                </div>
+                <div class="stat-value" id="preventedVal">142.8 T</div>
+                <div class="stat-subtext">
+                    Tons of PM10 kept off road surface
+                </div>
+            </div>
+            <div class="stat-card glass-panel active-trips">
+                <div class="stat-header">
+                    <span>Active Monitored Trips</span>
+                    <i class="fa-solid fa-route" style="color: #818cf8;"></i>
+                </div>
+                <div class="stat-value" id="activeTripsVal">842</div>
+                <div class="stat-subtext">
+                    Vehicles reporting data now
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Section (Map & Alerts) -->
+        <section class="dashboard-grid">
+            <!-- Map Card -->
+            <div class="map-container glass-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title"><i class="fa-solid fa-map-location-dot" style="color: var(--accent);"></i> Live Corridor Pollution Map</h2>
+                        <p class="panel-subtitle">NH-53 Raipur-Bhilai stretch showing pilot vehicles & local sensors</p>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="filter-btn active" id="btnToggleSensors"><i class="fa-solid fa-circle-nodes"></i> Sensors</button>
+                        <button class="filter-btn active" id="btnToggleTrucks"><i class="fa-solid fa-truck-moving"></i> Trucks</button>
+                    </div>
+                </div>
+                <div class="map-canvas-container">
+                    <canvas id="mapCanvas"></canvas>
+                    <div class="map-legend glass-panel">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: var(--success);"></div>
+                            <span>Compliant Tarp Cover</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: var(--danger);"></div>
+                            <span>Non-Compliant / Uncovered</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: var(--accent); border: 2px solid rgba(255,255,255,0.3);"></div>
+                            <span>AQI Monitor Hotspot</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Incidents Stream Card -->
+            <div class="incidents-container glass-panel" id="alerts-anchor">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title"><i class="fa-solid fa-bell-slash" style="color: var(--warning);"></i> Incident Stream</h2>
+                        <p class="panel-subtitle">Real-time alerts from on-board IoT nodes</p>
+                    </div>
+                    <span style="font-size: 11px; background: var(--danger-glow); color: var(--danger); padding: 2px 8px; border-radius: 10px; border: 1px solid rgba(239, 68, 68, 0.2);" id="activeAlertsCount">2 Active</span>
+                </div>
+                <div class="incidents-list" id="incidentsList">
+                    <!-- Dynamic Incidents Inject Here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Material Technology Optimization Specs -->
+        <section id="materials" class="glass-panel" style="padding: 24px; display: flex; flex-direction: column; gap: 20px;">
+            <div>
+                <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 4px;">Material & Technology Optimization Specifications</h2>
+                <p style="font-size: 13px; color: var(--text-secondary);">The three critical containment technologies applied to the 1,200 pilot heavy vehicles</p>
+            </div>
+            <div class="materials-grid">
+                <!-- S-AMTS -->
+                <div class="material-card glass-panel s-amts">
+                    <div class="material-card-icon">
+                        <i class="fa-solid fa-boxes-packing"></i>
+                    </div>
+                    <h3 class="material-name">S-AMTS</h3>
+                    <p class="material-desc">Smart Automated Mechanical Tarping System. A high-torque electric swing-arm system covering open truck beds with high-spec containment material.</p>
+                    <div class="material-specs">
+                        <div class="spec-item">
+                            <span class="spec-label">Material</span>
+                            <span class="spec-value">1000 GSM PVC Polyester</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Mitigation</span>
+                            <span class="spec-value">92% Cargo Wind Lift</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- ACS-CD -->
+                <div class="material-card glass-panel acs-cd">
+                    <div class="material-card-icon">
+                        <i class="fa-solid fa-gauge-high"></i>
+                    </div>
+                    <h3 class="material-name">ACS-CD</h3>
+                    <p class="material-desc">Aerodynamic Cargo Shroud & Cab Deflector. Custom-molded fiberglass composite overlays that guide laminar airflow over the truck bed, reducing vacuum vortices.</p>
+                    <div class="material-specs">
+                        <div class="spec-item">
+                            <span class="spec-label">Material</span>
+                            <span class="spec-value">Lightweight GRP Composite</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Bonus</span>
+                            <span class="spec-value">+4.8% Fuel Efficiency</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- TSG-TL -->
+                <div class="material-card glass-panel tsg-tl">
+                    <div class="material-card-icon">
+                        <i class="fa-solid fa-border-top-left"></i>
+                    </div>
+                    <h3 class="material-name">TSG-TL</h3>
+                    <p class="material-desc">Tailgate Sealing Gasket & Over-Center Tension Locks. Extruded resilient rubber bulb seals designed to compress under mechanical lock tension to prevent granular leakage.</p>
+                    <div class="material-specs">
+                        <div class="spec-item">
+                            <span class="spec-label">Material</span>
+                            <span class="spec-value">Extruded EPDM Rubber</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Sealing</span>
+                            <span class="spec-value">Liquid & Slag Hermetic</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Grid (Material Efficacy) -->
+        <section class="charts-grid">
+            <div class="chart-card glass-panel">
+                <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 12px;"><i class="fa-solid fa-chart-column" style="color: var(--accent); margin-right: 8px;"></i>Dust Outflow by Load Cover Type (mg/m³)</h3>
+                <div class="chart-container">
+                    <canvas id="outflowChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card glass-panel">
+                <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 12px;"><i class="fa-solid fa-chart-line" style="color: var(--success); margin-right: 8px;"></i>Cumulative Dust Kept Off NH-53 (Weekly Trends)</h3>
+                <div class="chart-container">
+                    <canvas id="reductionChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fleet Cohort Section -->
+        <section id="fleet" class="fleet-section">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 4px;">Pilot Fleet Vehicle Registry (1,200 Total)</h2>
+                    <p style="font-size: 13px; color: var(--text-secondary);">Real-time tracking of individual vehicle systems, materials, and telemetry outflow indices</p>
+                </div>
+                <div class="table-filters">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="truckSearch" placeholder="Search by vehicle ID (e.g. CG-04-ZD-4321)">
+                    </div>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" onclick="filterFleet('all', this)">All</button>
+                        <button class="filter-btn" onclick="filterFleet('covered', this)">Covered</button>
+                        <button class="filter-btn" onclick="filterFleet('uncovered', this)">Uncovered</button>
+                        <button class="filter-btn" onclick="filterFleet('high-outflow', this)">High Leakage</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fleet Table -->
+            <div class="fleet-table-container glass-panel">
+                <table class="fleet-table" id="fleetTable">
+                    <thead>
+                        <tr>
+                            <th>Vehicle ID</th>
+                            <th>Transporter</th>
+                            <th>Cargo Material</th>
+                            <th>Mitigation Tech</th>
+                            <th>Tarp Status</th>
+                            <th>Live Outflow Index</th>
+                            <th>Live Speed</th>
+                            <th>Last Hotspot</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fleetTableBody">
+                        <!-- Dynamic Cohort Data Inject Here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- JS -->
+    <script src="app.js"></script>
+</body>
+</html>
